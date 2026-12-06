@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { uploadSelfie } from "@/lib/photo";
 import { appendAttendanceRow } from "@/lib/sheets";
-import { distanceInMeters, CLOCK_IN_RADIUS_METERS } from "@/lib/geo";
+import { resolveWorkLocation } from "@/lib/work-location";
 import { todayJakarta, nowJakartaISO, formatJamJakarta, isLateJakarta } from "@/lib/date";
 import { mapAttendance } from "@/lib/mappers";
 import { getTeacherWithSchool } from "@/lib/teacher-school";
@@ -21,26 +21,14 @@ export async function POST(req) {
     return NextResponse.json({ error: "Guru gak ditemukan." }, { status: 404 });
   }
 
-  let distance = null;
-  if (!teacher.free_location) {
-    if (!school?.lat || !school?.lng) {
-      return NextResponse.json(
-        { error: `Lokasi ${school?.name ?? "sekolah"} belum diatur admin. Hubungi admin yayasan dulu.` },
-        { status: 409 }
-      );
-    }
-
-    distance = Math.round(distanceInMeters(lat, lng, school.lat, school.lng));
-    if (distance > CLOCK_IN_RADIUS_METERS) {
-      return NextResponse.json(
-        {
-          error: `Anda berada ${distance}m dari ${school.name}, di luar radius ${CLOCK_IN_RADIUS_METERS}m yang diizinkan.`,
-          distance,
-        },
-        { status: 422 }
-      );
-    }
+  const location = await resolveWorkLocation(supabase, teacher, lat, lng);
+  if (!location.ok) {
+    return NextResponse.json(
+      { error: location.error, ...(location.distance !== undefined && { distance: location.distance }) },
+      { status: location.status }
+    );
   }
+  const { distance, locationSchool } = location;
 
   const date = todayJakarta();
   const attendanceId = `${teacherId}_${date}`;
@@ -72,7 +60,16 @@ export async function POST(req) {
   await uploadSelfie(photo, photoPath);
 
   const clockInTime = nowJakartaISO();
-  const clockIn = { time: clockInTime, lat, lng, accuracy: accuracy ?? null, distance, photoPath };
+  const clockIn = {
+    time: clockInTime,
+    lat,
+    lng,
+     accuracy: accuracy ?? null,
+    distance,
+    locationSchoolId: locationSchool?.id ?? null,
+    locationSchoolName: locationSchool?.name ?? null,
+    photoPath,
+  };
   const status = isLateJakarta(clockInTime) ? "telat" : "hadir";
 
   const { data: saved, error } = await supabase
@@ -100,7 +97,7 @@ export async function POST(req) {
   await appendAttendanceRow({
     tanggal: date,
     namaGuru: teacher.name,
-    namaSekolah: school.name,
+    namaSekolah: locationSchool?.name ?? school.name,
     tipe: "Clock In",
     jam: formatJamJakarta(clockInTime),
     jarakMeter: distance,

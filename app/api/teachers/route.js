@@ -13,6 +13,7 @@ export async function GET() {
   if (teachersError) return NextResponse.json({ error: teachersError.message }, { status: 500 });
   if (schoolsError) return NextResponse.json({ error: schoolsError.message }, { status: 500 });
 
+  const anySchoolHasLocation = (schools ?? []).some((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng));
   const schoolsById = Object.fromEntries((schools ?? []).map((s) => [s.id, s]));
 
   return NextResponse.json({
@@ -23,7 +24,7 @@ export async function GET() {
         name: t.name,
         schoolId: t.school_id,
         schoolName: school?.name ?? "(sekolah tidak ditemukan)",
-        schoolHasLocation: t.free_location || Boolean(school?.lat && school?.lng),
+        schoolHasLocation: t.free_location || anySchoolHasLocation,
         freeLocation: t.free_location,
       };
     }),

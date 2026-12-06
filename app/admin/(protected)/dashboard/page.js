@@ -13,6 +13,11 @@ function jam(iso) {
   );
 }
 
+function SubstituteNote({ clock, homeSchoolId }) {
+  if (!clock.locationSchoolId || clock.locationSchoolId === homeSchoolId) return null;
+  return <div className="text-xs text-muted">Pengganti di {clock.locationSchoolName}</div>;
+}
+
 export default function DashboardPage() {
   const [date, setDate] = useState(todayInputValue());
   const [data, setData] = useState(null);
@@ -78,14 +83,20 @@ export default function DashboardPage() {
                 <td className="px-4 py-3 text-muted">{r.schoolName}</td>
                 <td className="px-4 py-3">
                   {r.attendance?.clockIn ? (
-                    <PhotoLink label={jam(r.attendance.clockIn.time)} path={r.attendance.clockIn.photoPath} />
+                    <>
+                      <PhotoLink label={jam(r.attendance.clockIn.time)} path={r.attendance.clockIn.photoPath} />
+                      <SubstituteNote clock={r.attendance.clockIn} homeSchoolId={r.schoolId} />
+                    </>
                   ) : (
                     <span className="text-muted">—</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
                   {r.attendance?.clockOut ? (
-                    <PhotoLink label={jam(r.attendance.clockOut.time)} path={r.attendance.clockOut.photoPath} />
+                    <>
+                      <PhotoLink label={jam(r.attendance.clockOut.time)} path={r.attendance.clockOut.photoPath} />
+                      <SubstituteNote clock={r.attendance.clockOut} homeSchoolId={r.schoolId} />
+                    </>
                   ) : (
                     <span className="text-muted">—</span>
                   )}
