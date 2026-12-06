@@ -28,9 +28,34 @@ export async function POST(request) {
     const salahPin = await periksaPin(supabase, guru.id, pin);
     if (salahPin) return NextResponse.json({ error: salahPin }, { status: 401 });
 
-    const { data: lama } = await supabase.from("rapor_kelas").select("teacher_id, uploaded_at").eq("id", kelasId).maybeSingle();
+    const { data: lama } = await supabase
+      .from("rapor_kelas")
+      .select("teacher_id, school_id, uploaded_at")
+      .eq("id", kelasId)
+      .maybeSingle();
     if (lama && lama.teacher_id !== guru.id) {
-      return NextResponse.json({ error: "Kelas ini sudah terdaftar atas nama guru lain." }, { status: 403 });
+      // Serah terima kelas (mis. mutasi guru): hanya boleh ke guru yang tercatat di sekolah yang sama,
+      // dan harus dikonfirmasi. Isi kelas (murid, catatan, nilai) tidak berubah — hanya pemilik kelasnya.
+      if (lama.school_id !== guru.school_id) {
+        return NextResponse.json(
+          {
+            error:
+              "Kelas ini terdaftar di sekolah lain dari sekolah guru yang dipilih. Minta admin yayasan memperbarui sekolah guru di menu Data Guru, lalu kirim lagi.",
+          },
+          { status: 403 },
+        );
+      }
+      if (!body.serahTerima) {
+        const { data: guruLama } = await supabase.from("teachers").select("name").eq("id", lama.teacher_id).maybeSingle();
+        return NextResponse.json(
+          {
+            error: `Kelas ini sebelumnya terdaftar atas nama ${guruLama?.name || "guru lain"}.`,
+            serahTerima: true,
+            guruLama: guruLama?.name || "",
+          },
+          { status: 409 },
+        );
+      }
     }
     // Data di server lebih baru dari yang terakhir diketahui perangkat ini (dikirim dari perangkat lain):
     // minta konfirmasi dulu supaya tidak tertimpa tanpa sengaja.

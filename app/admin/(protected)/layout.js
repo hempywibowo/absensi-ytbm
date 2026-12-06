@@ -53,6 +53,11 @@ export default async function AdminLayout({ children }) {
             Data Sekolah
           </Link>
         )}
+        {admin.role === "admin" && (
+          <Link href="/admin/guru" className="rounded-lg px-3 py-2 hover:bg-primary-soft">
+            Data Guru
+          </Link>
+        )}
       </nav>
 
       {children}

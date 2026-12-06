@@ -5,6 +5,7 @@ import { Card, Button } from "@/components/ui";
 import { KELOMPOK, dataKosong, rapikanData, unduhCadangan, ambilKode, simpanKode } from "@/lib/rapor-client";
 import { Ruas, kelasInput, Pesan, Judul } from "./bagian";
 import AmbilServer from "./AmbilServer";
+import KonfirmasiData from "./KonfirmasiData";
 
 export default function KelasTab({ data, ubah, keTab, tema, setTema }) {
   const k = data.kelas;
@@ -35,6 +36,12 @@ export default function KelasTab({ data, ubah, keTab, tema, setTema }) {
   }
 
   const guruSekolah = sekolah?.find((s) => s.id === k.sekolahId)?.guru || [];
+  // Semua guru yayasan (untuk guru pindahan yang belum diperbarui sekolahnya oleh admin).
+  const guruLain = (sekolah || [])
+    .filter((s) => s.id !== k.sekolahId)
+    .flatMap((s) => s.guru.map((g) => ({ ...g, sekolahNama: s.nama })));
+  const guruDipilihLain = guruLain.find((g) => g.id === k.guruId);
+  const formRef = useRef(null);
 
   async function pulihkan(file) {
     if (!file) return;
@@ -61,6 +68,17 @@ export default function KelasTab({ data, ubah, keTab, tema, setTema }) {
 
   return (
     <>
+      {k.sekolahId && (data.murid.length > 0 || k.guru) && (
+        <KonfirmasiData
+          data={data}
+          ubah={ubah}
+          guruBedaSekolah={guruDipilihLain?.sekolahNama}
+          onEditKelas={() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          onEditMurid={() => keTab("murid")}
+        />
+      )}
+
+      <div ref={formRef} className="scroll-mt-40">
       <Card>
         <Judul>Data Kelas</Judul>
         <div className="flex flex-col gap-4 p-4">
@@ -110,16 +128,27 @@ export default function KelasTab({ data, ubah, keTab, tema, setTema }) {
               className={kelasInput}
               value={k.guruId}
               onChange={(e) => {
-                const g = guruSekolah.find((x) => x.id === e.target.value);
+                const g = [...guruSekolah, ...guruLain].find((x) => x.id === e.target.value);
                 ubah((d) => ({ ...d, kelas: { ...d.kelas, guruId: e.target.value, guru: g?.nama || d.kelas.guru } }));
               }}
             >
               <option value="">— Pilih guru —</option>
-              {guruSekolah.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.nama}
-                </option>
-              ))}
+              <optgroup label={`Guru ${k.sekolahNama || "sekolah ini"}`}>
+                {guruSekolah.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.nama}
+                  </option>
+                ))}
+              </optgroup>
+              {guruLain.length > 0 && (
+                <optgroup label="Guru sekolah lain (pindahan)">
+                  {guruLain.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.nama} — {g.sekolahNama}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </Ruas>
 
@@ -183,6 +212,8 @@ export default function KelasTab({ data, ubah, keTab, tema, setTema }) {
           )}
         </div>
       </Card>
+
+      </div>
 
       <Card>
         <Judul>🎨 Tema tampilan</Judul>

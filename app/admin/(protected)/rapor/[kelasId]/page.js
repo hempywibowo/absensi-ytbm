@@ -16,6 +16,10 @@ export default function DetailKelasRaporPage({ params }) {
   const [galat, setGalat] = useState("");
   const [buka, setBuka] = useState(null);
   const [semPilih, setSemPilih] = useState(null);
+  const [guruSekolah, setGuruSekolah] = useState([]);
+  const [guruBaru, setGuruBaru] = useState("");
+  const [infoGanti, setInfoGanti] = useState("");
+  const [sibukGanti, setSibukGanti] = useState(false);
 
   useEffect(() => {
     fetch(`/api/admin/rapor/kelas/${kelasId}`)
@@ -23,9 +27,39 @@ export default function DetailKelasRaporPage({ params }) {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || `Gagal (${r.status})`);
         setKelas(j.kelas);
+        setGuruSekolah(j.guruSekolah || []);
       })
       .catch((e) => setGalat(e.message));
   }, [kelasId]);
+
+  async function gantiGuru() {
+    const g = guruSekolah.find((x) => x.id === guruBaru);
+    if (!g) return;
+    const ok = window.confirm(
+      `Serahkan kelas ${kelas.nama_kelas} dari ${kelas.guru || "guru lama"} ke ${g.nama}?\n\n` +
+        `Yang berubah HANYA guru kelas (nama di rapor & akun pengirim). Data murid, catatan, nilai, dan rapor tetap.\n` +
+        `Setelah ini, ${g.nama} membuka Rapor → tab Kelas → "Ambil data dari server" dengan PIN-nya sendiri.`,
+    );
+    if (!ok) return;
+    setSibukGanti(true);
+    setInfoGanti("");
+    try {
+      const r = await fetch(`/api/admin/rapor/kelas/${kelasId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guruId: g.id }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `Gagal (${r.status})`);
+      setKelas((k) => ({ ...k, teacher_id: g.id, guru: j.guru, data: { ...k.data, kelas: { ...k.data?.kelas, guruId: g.id, guru: j.guru } } }));
+      setGuruBaru("");
+      setInfoGanti(`✓ Kelas sekarang atas nama ${j.guru}.`);
+    } catch (e) {
+      setInfoGanti(e.message);
+    } finally {
+      setSibukGanti(false);
+    }
+  }
 
   if (galat) return <Card className="p-4 text-sm text-danger">{galat}</Card>;
   if (!kelas) return <p className="text-sm text-muted">Memuat…</p>;
@@ -67,6 +101,41 @@ export default function DetailKelasRaporPage({ params }) {
           ))}
         </div>
       </div>
+
+      <Card className="flex flex-col gap-2 p-4 text-sm">
+        <p className="font-semibold">Ganti guru kelas (serah terima / mutasi guru)</p>
+        <p className="text-xs text-muted">
+          Guru kelas saat ini: <b>{kelas.guru || "—"}</b>
+          {kelas.data?.kelas?.guru && kelas.data.kelas.guru !== kelas.guru ? ` (tercetak di rapor: ${kelas.data.kelas.guru})` : ""}. Hanya
+          guru yang tercatat di sekolah ini yang muncul — guru pindahan diperbarui dulu di menu Data Guru. Data murid & rapor tidak berubah.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={guruBaru}
+            onChange={(e) => setGuruBaru(e.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2"
+            aria-label="Guru pengganti"
+          >
+            <option value="">— Pilih guru pengganti —</option>
+            {guruSekolah
+              .filter((g) => g.id !== kelas.teacher_id)
+              .map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.nama}
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            onClick={gantiGuru}
+            disabled={!guruBaru || sibukGanti}
+            className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            {sibukGanti ? "Menyimpan…" : "Serahkan kelas"}
+          </button>
+        </div>
+        {infoGanti && <p className="text-xs font-semibold">{infoGanti}</p>}
+      </Card>
 
       <Card className="overflow-x-auto">
         <p className="border-b border-border px-4 py-3 font-semibold">Murid & kelengkapan bukti CP</p>
