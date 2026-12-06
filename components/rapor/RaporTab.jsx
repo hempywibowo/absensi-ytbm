@@ -4,7 +4,16 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { Card, Button, Badge } from "@/components/ui";
 import { CP, SEMUA_SUB, subTerisi } from "@/lib/rapor-cp";
-import { panggilApi, semAktif, ubahSem, buktiPpmAnak, catatanAnak } from "@/lib/rapor-client";
+import {
+  panggilApi,
+  semAktif,
+  ubahSem,
+  buktiPpmAnak,
+  catatanAnak,
+  kunciKonfirmasi,
+  sudahDikonfirmasi,
+  ringkasanKelas,
+} from "@/lib/rapor-client";
 import LembarRapor from "./LembarRapor";
 import { Ruas, kelasInput, Pesan, Judul } from "./bagian";
 
@@ -110,6 +119,17 @@ export default function RaporTab({ data, ubah, keTab }) {
   }
 
   function cetakRapor(ids) {
+    // Sebelum mencetak, pastikan nama guru, kelas, dan murid sudah sesuai kondisi aktual.
+    if (!sudahDikonfirmasi(data)) {
+      const ok = window.confirm(
+        `Sebelum mencetak, cek dulu data yang tercetak di rapor:\n\n${ringkasanKelas(data)}\n\nSudah sesuai kondisi aktual?\nOK = sesuai & cetak · Batal = edit dulu di tab Kelas`
+      );
+      if (!ok) {
+        keTab("kelas");
+        return;
+      }
+      ubah((d) => ({ ...d, kelas: { ...d.kelas, konfirmasi: { kunci: kunciKonfirmasi(d), waktu: new Date().toISOString() } } }));
+    }
     flushSync(() => setCetak(ids));
     window.print();
   }
@@ -120,6 +140,14 @@ export default function RaporTab({ data, ubah, keTab }) {
   return (
     <>
       <div className="flex flex-col gap-4 print:hidden">
+        {!kelasBelumLengkap && !sudahDikonfirmasi(data) && (
+          <Pesan tone="warning">
+            Nama guru, kelas, dan murid belum dikonfirmasi sesuai kondisi aktual (misalnya setelah mutasi guru).{" "}
+            <button type="button" className="font-semibold underline" onClick={() => keTab("kelas")}>
+              Cek data aktual
+            </button>
+          </Pesan>
+        )}
         {kelasBelumLengkap && (
           <Pesan tone="warning">
             Data kelas belum lengkap (sekolah/nama kelas).{" "}

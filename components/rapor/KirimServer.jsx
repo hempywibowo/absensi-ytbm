@@ -103,21 +103,38 @@ export default function KirimServer({ data, ubah }) {
         };
       }
       const muatan = { pin, data: dataUntukServer({ ...data, sem }) };
+      // Kirim; tangani konfirmasi serah terima kelas (guru baru) dan data server yang lebih baru.
       let j;
-      try {
-        j = await panggilApi("kirim", muatan);
-      } catch (e) {
-        if (!e.konflik) throw e;
-        const ok = confirm(
-          `Data kelas ini di server lebih baru (dikirim dari perangkat lain pada ${waktu(e.serverWaktu)}).\n\n` +
-            `Kalau dilanjutkan, data di server DIGANTI dengan data dari perangkat ini.\n` +
-            `Bila ragu, batalkan lalu pakai "Ambil data dari server" di tab Kelas.\n\nTetap kirim?`,
-        );
-        if (!ok) {
-          setGalat("Pengiriman dibatalkan. Ambil dulu data terbaru dari server di tab Kelas bila perlu.");
-          return;
+      const opsi = {};
+      for (;;) {
+        try {
+          j = await panggilApi("kirim", { ...muatan, ...opsi });
+          break;
+        } catch (e) {
+          if (e.serahTerima && !opsi.serahTerima) {
+            const ok = confirm(
+              `${e.message}\n\nLanjutkan serah terima kelas ke ${data.kelas.guru || "guru yang dipilih"}?\n` +
+                `Hanya nama guru kelas yang berganti — data murid, catatan, nilai, dan rapor TIDAK berubah.`,
+            );
+            if (!ok) {
+              setGalat("Pengiriman dibatalkan. Periksa pilihan guru kelas di tab Kelas.");
+              return;
+            }
+            opsi.serahTerima = true;
+            continue;
+          }
+          if (!e.konflik || opsi.paksa) throw e;
+          const ok = confirm(
+            `Data kelas ini di server lebih baru (dikirim dari perangkat lain pada ${waktu(e.serverWaktu)}).\n\n` +
+              `Kalau dilanjutkan, data di server DIGANTI dengan data dari perangkat ini.\n` +
+              `Bila ragu, batalkan lalu pakai "Ambil data dari server" di tab Kelas.\n\nTetap kirim?`,
+          );
+          if (!ok) {
+            setGalat("Pengiriman dibatalkan. Ambil dulu data terbaru dari server di tab Kelas bila perlu.");
+            return;
+          }
+          opsi.paksa = true;
         }
-        j = await panggilApi("kirim", { ...muatan, paksa: true });
       }
       simpanPin(ingat ? pin : "");
       const sekarang = j.uploaded_at || new Date().toISOString();

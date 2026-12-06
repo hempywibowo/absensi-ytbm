@@ -65,6 +65,7 @@ const DAFTAR = [
   ["rapor", "Menyusun & mencetak rapor"],
   ["kejar", "Mengejar rapor semester ini (PPM berisi asesmen)"],
   ["pindah", "Pindah perangkat & cadangan"],
+  ["mutasi", "Mutasi guru & cek data aktual"],
   ["tanya", "Bantuan & pertanyaan yang sering muncul"],
   ["kepsek", "Untuk kepala sekolah & admin"],
 ];
@@ -151,7 +152,26 @@ export default function PanduanRaporPage() {
         <Langkah>
           <li>Buka <b>absensi-ytbm.vercel.app/rapor</b> di Chrome (Android/laptop) atau Safari (iPhone).</li>
           <li>
-            Agar mudah dibuka: menu browser <B>⋮</B> → <b>Tambahkan ke layar utama</b>. Ikon Rapor akan muncul seperti aplikasi.
+            Pasang ikon <b>Rapor YTBM</b> di layar utama supaya terbuka seperti aplikasi (layar penuh):
+            <ul className="mt-1 list-disc pl-6">
+              <li>
+                <b>Android (Chrome)</b>: ketuk <B>⋮</B> → <b>gulir menu ke bawah</b> → <b>Instal aplikasi</b> / <b>Tambahkan ke layar
+                utama</b> → <b>Instal</b>. Bisa juga muncul tawaran &quot;Instal Rapor YTBM&quot; di bawah layar.
+              </li>
+              <li>
+                Dibuka dari link WhatsApp? Ketuk <B>⋮</B> → <b>Buka di Chrome</b> dulu, baru instal.
+              </li>
+              <li>
+                <b>Samsung Internet</b>: <B>≡</B> → <b>Tambahkan halaman ke</b> → <b>Layar utama</b>.
+              </li>
+              <li>
+                <b>iPhone (Safari)</b>: ikon <b>Bagikan</b> (kotak bertanda panah) → <b>Tambahkan ke Layar Utama</b> → <b>Tambah</b>.
+              </li>
+              <li>
+                <b>Laptop (Chrome/Edge)</b>: ikon instal di ujung kanan kolom alamat, atau <B>⋮</B> → <b>Transmisikan, simpan, dan
+                bagikan</b> → <b>Instal halaman sebagai aplikasi</b>.
+              </li>
+            </ul>
           </li>
           <li>
             Tab <b>Kelas</b>: pilih <b>Sekolah</b>, <b>Guru kelas (akun)</b> = nama Anda, isi <b>Nama kelas</b> (mis. B2) dan{" "}
@@ -194,6 +214,15 @@ export default function PanduanRaporPage() {
             agama, nama ayah & ibu.
           </li>
         </ul>
+        <p>
+          <b>Memperbaiki data anak</b> (salah ketik nama, tanggal lahir, dll.): di Daftar Murid ketuk <b>Ubah</b> → perbaiki →{" "}
+          <B>Simpan perubahan</B>. Catatan & penilaian anak tetap aman.
+        </p>
+        <p>
+          <b>Menghapus anak</b>: ketuk <b className="text-danger">Hapus</b> di samping nama → <b>OK</b>. Seluruh data anak itu (catatan,
+          penilaian, narasi, Semester 1 & 2) ikut terhapus — unduh cadangan dulu bila ragu. Lalu <B>⬆️ Kirim ke Server</B> agar data
+          di server ikut diperbarui.
+        </p>
         <p>
           Titik oranye ● di samping nama = data belum lengkap. Ketuk <b>Ubah</b> untuk melengkapi — data ini tercetak di identitas
           rapor.
@@ -447,7 +476,38 @@ export default function PanduanRaporPage() {
         </DuaGambar>
       </Bab>
 
-      <Bab id="tanya" no={12} judul="Bantuan & pertanyaan yang sering muncul">
+      <Bab id="mutasi" no={12} judul="Mutasi guru & cek data aktual">
+        <p>
+          Nama yang tercetak di rapor diambil dari tab <b>Kelas</b>. Bila guru pindah sekolah (mutasi) atau ada nama yang keliru, cukup
+          ganti nama gurunya — <b>data murid, catatan, nilai, dan rapor yang sudah diisi tidak berubah</b>.
+        </p>
+        <Langkah>
+          <li>
+            Admin yayasan: <b>/admin → Data Guru</b> → ubah sekolah guru yang pindah → <B>Simpan</B>.
+          </li>
+          <li>
+            Di perangkat yang berisi data kelas: tab <b>Kelas</b> → kartu <b>Cek data aktual</b> → <B>✏️ Edit guru/kelas</B> → pilih guru
+            kelas yang baru (guru pindahan juga muncul di bagian &quot;Guru sekolah lain&quot;) → periksa <b>Nama guru di rapor</b>.
+          </li>
+          <li>
+            Bila semuanya sudah benar, ketuk <B>✅ Ya, semua sudah sesuai</B>. Sebelum mencetak rapor, aplikasi juga menanyakan hal ini
+            bila data belum dikonfirmasi atau berubah sejak konfirmasi terakhir.
+          </li>
+          <li>
+            <B>⬆️ Kirim ke Server</B> dengan PIN guru yang baru. Aplikasi akan menanyakan <b>serah terima kelas</b> — pilih OK. Hanya pemilik
+            kelas yang berganti.
+          </li>
+        </Langkah>
+        <Kotak tone="penting">
+          <p>
+            • Bila data kelas ada di perangkat guru lama: kepala sekolah/admin membuka <b>Pantauan Rapor → detail kelas → Ganti guru
+            kelas</b>, lalu guru baru memakai <b>Pindah Perangkat</b> (bab 11) dengan PIN-nya sendiri.
+          </p>
+          <p>• Jangan menghapus kelas atau murid untuk mengganti nama guru — cukup ubah pilihan guru di tab Kelas.</p>
+        </Kotak>
+      </Bab>
+
+      <Bab id="tanya" no={13} judul="Bantuan & pertanyaan yang sering muncul">
         <p>
           Bingung atau lupa langkah? Ketuk <B>💬 Bantuan</B> di kanan atas aplikasi. Anda bisa membuka bab Buku Panduan, atau
           mengetik pertanyaan dan langsung mendapat jawaban dari asisten (berdasarkan buku panduan ini).
@@ -474,7 +534,7 @@ export default function PanduanRaporPage() {
         </dl>
       </Bab>
 
-      <Bab id="kepsek" no={13} judul="Untuk kepala sekolah & admin">
+      <Bab id="kepsek" no={14} judul="Untuk kepala sekolah & admin">
         <p>
           Buka <b>absensi-ytbm.vercel.app/admin</b> (login seperti biasa) → menu <b>Rapor</b>. Kepala sekolah melihat sekolahnya
           sendiri; admin yayasan melihat semua sekolah.
