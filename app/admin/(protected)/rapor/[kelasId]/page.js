@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, Badge } from "@/components/ui";
 import { CP, DIMENSI, SEMUA_SUB, LINGKUP_BY_ID, subTerisi } from "@/lib/rapor-cp";
+import TombolUnduhPdf, { namaFileRapor } from "@/components/rapor/TombolUnduhPdf";
 
 function tgl(isoTgl) {
   return isoTgl ? new Date(`${isoTgl}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
@@ -20,6 +21,7 @@ export default function DetailKelasRaporPage({ params }) {
   const [guruBaru, setGuruBaru] = useState("");
   const [infoGanti, setInfoGanti] = useState("");
   const [sibukGanti, setSibukGanti] = useState(false);
+  const [anakPdf, setAnakPdf] = useState("");
 
   useEffect(() => {
     fetch(`/api/admin/rapor/kelas/${kelasId}`)
@@ -68,6 +70,20 @@ export default function DetailKelasRaporPage({ params }) {
   const S = kelas.data?.sem?.[semester] || {};
   const murid = kelas.data?.murid || [];
   const jurnal = [...(S.jurnal || [])].sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || "")).slice(0, 30);
+  const kelasData = { ...(kelas.data?.kelas || {}), semester, ta: kelas.data?.kelas?.ta || kelas.ta };
+  const labelFile = `Sem${semester}-${String(kelasData.ta || "").replace("/", "-")}`;
+  const siapPdf = murid.filter((m) => CP.some((e) => (S.rapor?.[m.id]?.[e.id] || "").trim()));
+  const isiPdf = (ids) =>
+    ids
+      .map((id) => murid.find((m) => m.id === id))
+      .filter(Boolean)
+      .map((m) => ({
+        anak: m,
+        kelas: kelasData,
+        rapor: S.rapor?.[m.id] || {},
+        nilai: S.nilai?.[m.id] || {},
+        koku: { ...(S.koku || {}), ...(S.kokuAnak?.[m.id] || {}) },
+      }));
   const nama = (id) => {
     const m = murid.find((x) => x.id === id);
     return m ? m.panggilan || m.nama.split(" ")[0] : "?";
@@ -101,6 +117,47 @@ export default function DetailKelasRaporPage({ params }) {
           ))}
         </div>
       </div>
+
+      <Card className="flex flex-col gap-3 p-4 text-sm">
+        <p className="font-semibold">⬇️ Unduh rapor (PDF) · Semester {semester}</p>
+        {siapPdf.length === 0 ? (
+          <p className="text-xs text-muted">Belum ada rapor yang narasinya sudah disusun guru di semester ini.</p>
+        ) : (
+          <>
+            <p className="text-xs text-muted">
+              Sesuai data terakhir yang dikirim guru ({siapPdf.length}/{murid.length} anak sudah ada narasi rapornya).
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <select
+                value={anakPdf}
+                onChange={(e) => setAnakPdf(e.target.value)}
+                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2"
+                aria-label="Pilih murid untuk diunduh rapornya"
+              >
+                <option value="">— Pilih murid —</option>
+                {siapPdf.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nama}
+                  </option>
+                ))}
+              </select>
+              <TombolUnduhPdf
+                key={anakPdf}
+                label="⬇️ Unduh rapor murid ini"
+                disabled={!anakPdf}
+                ambilDaftar={() => isiPdf([anakPdf])}
+                namaFile={namaFileRapor(`Rapor ${murid.find((m) => m.id === anakPdf)?.nama || ""} ${labelFile}`)}
+              />
+            </div>
+            <TombolUnduhPdf
+              variant="outline"
+              label={`⬇️ Unduh semua rapor kelas ini (${siapPdf.length} anak, 1 file)`}
+              ambilDaftar={() => isiPdf(siapPdf.map((m) => m.id))}
+              namaFile={namaFileRapor(`Rapor ${kelasData.sekolahNama || ""} ${kelas.nama_kelas} ${labelFile}`)}
+            />
+          </>
+        )}
+      </Card>
 
       <Card className="flex flex-col gap-2 p-4 text-sm">
         <p className="font-semibold">Ganti guru kelas (serah terima / mutasi guru)</p>
