@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
     "@clerk/nextjs": "^7.7.6",
+    "@react-pdf/renderer": "^4.9.2",
     "@supabase/supabase-js": "^2.112.3",
     "dotenv": "^17.4.2",
     "googleapis": "^174.0.1",

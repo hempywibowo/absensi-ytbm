@@ -88,7 +88,7 @@ export default function PanduanRaporPage() {
         <Link href="/rapor" className="text-sm font-semibold text-primary">
           ← Kembali ke Rapor
         </Link>
-        <span className="text-xs text-muted">Simpan sebagai PDF: menu browser → Cetak / Print</span>
+        <span className="text-xs text-muted">Simpan panduan sebagai PDF: menu browser → Cetak / Print</span>
       </div>
 
       <header className="flex flex-col gap-1 border-b-4 border-double border-primary pb-4 text-center">
@@ -420,8 +420,12 @@ export default function PanduanRaporPage() {
           </li>
           <li>Isi tinggi, berat, lingkar kepala, dan kehadiran (sakit, izin, tanpa keterangan).</li>
           <li>
-            <B>🖨️ Cetak / simpan PDF</B> (per anak) atau <B>🖨️ Cetak semua</B>. Pilih kertas A4 → printer atau &quot;Simpan sebagai
-            PDF&quot;.
+            <B>⬇️ Unduh PDF rapor</B> (per anak) atau <B>⬇️ Unduh PDF semua rapor</B> (satu kelas jadi satu file). File langsung
+            tersimpan di folder <b>Download</b> HP/laptop — siap dikirim ke orang tua lewat WhatsApp atau dicetak di tempat fotokopi.
+          </li>
+          <li>
+            File tidak muncul (mis. dibuka dari WhatsApp)? Ketuk <B>📤 Bagikan / simpan</B> untuk menyimpan ke WA, Drive, atau File, atau{" "}
+            <B>📄 Buka PDF</B>. Untuk mencetak langsung ke printer, pakai <B>🖨️ Cetak langsung ke printer</B> (kertas A4).
           </li>
         </Langkah>
         <p>
@@ -566,6 +570,10 @@ export default function PanduanRaporPage() {
         <p>
           Klik nama kelas: kelengkapan bukti CP setiap anak per elemen, PPM & laporan mingguan per minggu (dengan saran & asesmen
           awal), skor kesesuaian harian, catatan terbaru beserta foto kegiatan, dan pratinjau narasi rapor sebelum dicetak.
+        </p>
+        <p>
+          Di detail kelas juga ada <B>⬇️ Unduh rapor (PDF)</B>: pilih murid lalu <B>Unduh rapor murid ini</B>, atau{" "}
+          <B>Unduh semua rapor kelas ini</B> (satu file). Isinya sesuai data terakhir yang dikirim guru ke server.
         </p>
         <Gambar src="27-detail-kelas" judul="Detail kelas (contoh data)" lebar="laptop" />
         <Kotak judul="Data tampil setelah guru menekan Kirim ke Server">

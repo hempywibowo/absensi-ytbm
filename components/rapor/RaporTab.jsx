@@ -15,6 +15,7 @@ import {
   ringkasanKelas,
 } from "@/lib/rapor-client";
 import LembarRapor from "./LembarRapor";
+import TombolUnduhPdf, { namaFileRapor } from "./TombolUnduhPdf";
 import { Ruas, kelasInput, Pesan, Judul } from "./bagian";
 
 const ANGKA = [
@@ -118,21 +119,41 @@ export default function RaporTab({ data, ubah, keTab }) {
     if (gagal.length) setGalat((g) => g || `Narasi gagal dibuat untuk: ${gagal.join(", ")}. Coba lagi.`);
   }
 
-  function cetakRapor(ids) {
-    // Sebelum mencetak, pastikan nama guru, kelas, dan murid sudah sesuai kondisi aktual.
-    if (!sudahDikonfirmasi(data)) {
-      const ok = window.confirm(
-        `Sebelum mencetak, cek dulu data yang tercetak di rapor:\n\n${ringkasanKelas(data)}\n\nSudah sesuai kondisi aktual?\nOK = sesuai & cetak · Batal = edit dulu di tab Kelas`
-      );
-      if (!ok) {
-        keTab("kelas");
-        return;
-      }
-      ubah((d) => ({ ...d, kelas: { ...d.kelas, konfirmasi: { kunci: kunciKonfirmasi(d), waktu: new Date().toISOString() } } }));
+  // Sebelum mencetak/mengunduh, pastikan nama guru, kelas, dan murid sudah sesuai kondisi aktual.
+  function pastikanData() {
+    if (sudahDikonfirmasi(data)) return true;
+    const ok = window.confirm(
+      `Sebelum mencetak/mengunduh, cek dulu data yang tercetak di rapor:\n\n${ringkasanKelas(data)}\n\nSudah sesuai kondisi aktual?\nOK = sesuai & lanjut · Batal = edit dulu di tab Kelas`
+    );
+    if (!ok) {
+      keTab("kelas");
+      return false;
     }
+    ubah((d) => ({ ...d, kelas: { ...d.kelas, konfirmasi: { kunci: kunciKonfirmasi(d), waktu: new Date().toISOString() } } }));
+    return true;
+  }
+
+  function cetakRapor(ids) {
+    if (!pastikanData()) return;
     flushSync(() => setCetak(ids));
     window.print();
   }
+
+  // Data untuk file PDF (sama dengan lembar cetak).
+  function isiPdf(ids) {
+    if (!pastikanData()) return null;
+    return ids
+      .map((id) => data.murid.find((m) => m.id === id))
+      .filter(Boolean)
+      .map((m) => ({
+        anak: m,
+        kelas: data.kelas,
+        rapor: S.rapor[m.id] || {},
+        nilai: S.nilai[m.id] || {},
+        koku: { ...S.koku, ...(S.kokuAnak[m.id] || {}) },
+      }));
+  }
+  const labelFile = `Sem${data.kelas.semester}-${String(data.kelas.ta || "").replace("/", "-")}`;
 
   const siapCetak = data.murid.filter((m) => adaNarasi(S.rapor[m.id]));
   const kelasBelumLengkap = !data.kelas.sekolahId || !data.kelas.namaKelas;
@@ -200,10 +221,16 @@ export default function RaporTab({ data, ubah, keTab }) {
               <Button type="button" variant="outline" onClick={buatSemua} disabled={Boolean(sibuk)}>
                 {massal ? `Menyusun ${massal.selesai}/${massal.total}…` : "✨ Narasi semua yang belum"}
               </Button>
-              <Button type="button" onClick={() => cetakRapor(siapCetak.map((m) => m.id))} disabled={!siapCetak.length}>
+              <Button type="button" variant="outline" onClick={() => cetakRapor(siapCetak.map((m) => m.id))} disabled={!siapCetak.length}>
                 🖨️ Cetak semua ({siapCetak.length})
               </Button>
             </div>
+            <TombolUnduhPdf
+              label={`⬇️ Unduh PDF semua rapor (${siapCetak.length} anak, 1 file)`}
+              disabled={!siapCetak.length}
+              ambilDaftar={() => isiPdf(siapCetak.map((m) => m.id))}
+              namaFile={namaFileRapor(`Rapor ${data.kelas.sekolahNama || ""} ${data.kelas.namaKelas || ""} ${labelFile}`)}
+            />
           </div>
         </Card>
 
@@ -274,11 +301,18 @@ export default function RaporTab({ data, ubah, keTab }) {
               ))}
             </div>
 
+            <TombolUnduhPdf
+              label={`⬇️ Unduh PDF rapor ${anak.panggilan || anak.nama.split(" ")[0]}`}
+              disabled={!adaNarasi(r)}
+              ambilDaftar={() => isiPdf([anak.id])}
+              namaFile={namaFileRapor(`Rapor ${anak.nama} ${labelFile}`)}
+            />
             <Button type="button" variant="outline" onClick={() => cetakRapor([anak.id])} disabled={!adaNarasi(r)}>
-              🖨️ Cetak / simpan PDF rapor {anak.panggilan || anak.nama.split(" ")[0]}
+              🖨️ Cetak langsung ke printer
             </Button>
             <p className="text-xs text-muted">
-              Di jendela cetak, pilih printer atau &quot;Simpan sebagai PDF&quot; dengan ukuran kertas A4.
+              File PDF bisa dikirim ke orang tua lewat WhatsApp atau dicetak di tempat fotokopi. &quot;Cetak langsung&quot; membuka jendela
+              cetak browser (pilih printer, kertas A4).
             </p>
           </div>
         </Card>
