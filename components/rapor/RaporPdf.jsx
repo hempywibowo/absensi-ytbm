@@ -5,7 +5,7 @@
 // LembarRapor (versi cetak). Modul ini dimuat hanya saat tombol unduh ditekan (import dinamis).
 import { Document, Page, View, Text, Font, StyleSheet, pdf } from "@react-pdf/renderer";
 import { CP, DIMENSI, capaianLingkup } from "@/lib/rapor-cp";
-import { KELOMPOK, tanggalIndo } from "@/lib/rapor-client";
+import { KELOMPOK, tanggalIndo, KERTAS, kertasKelas } from "@/lib/rapor-client";
 
 // Jangan memenggal kata dengan aturan bahasa Inggris.
 Font.registerHyphenationCallback((kata) => [kata]);
@@ -34,8 +34,8 @@ const s = StyleSheet.create({
   para: { textAlign: "justify", marginBottom: 4, textIndent: 18 },
   sel: { borderWidth: 1, borderColor: HITAM, paddingVertical: 3, paddingHorizontal: 5 },
   bold: { fontFamily: "Helvetica-Bold" },
-  // Diposisikan dari atas (A4 = 842pt): posisi "bottom" hilang di halaman lanjutan.
-  nomorHal: { position: "absolute", top: 812, left: 40, right: 40, fontSize: 8, textAlign: "center", color: "#555" },
+  // Diposisikan dari atas (top = tinggi kertas - 30pt, diisi per halaman): posisi "bottom" hilang di halaman lanjutan.
+  nomorHal: { position: "absolute", left: 40, right: 40, fontSize: 8, textAlign: "center", color: "#555" },
 });
 
 function Paragraf({ teks }) {
@@ -66,6 +66,8 @@ function TabelKecil({ judul, baris }) {
 
 function HalamanRapor({ anak, kelas, rapor = {}, nilai = {}, koku = {} }) {
   const kelompok = KELOMPOK.find((g) => g.id === kelas.kelompok)?.label || kelas.kelompok || "-";
+  const ukuran = KERTAS[kertasKelas(kelas)].pt;
+  const nomorHal = [s.nomorHal, { top: ukuran[1] - 30 }];
   const angka = (v, sat) => (String(v ?? "").trim() ? `${v} ${sat}` : "-");
   const ttl = [anak.tempatLahir, tanggalIndo(anak.tanggalLahir)].filter(Boolean).join(", ") || "-";
   const dimensi = (koku?.dimensi || []).map((i) => DIMENSI[i]).filter(Boolean);
@@ -85,7 +87,7 @@ function HalamanRapor({ anak, kelas, rapor = {}, nilai = {}, koku = {} }) {
 
   return (
     <>
-      <Page size="A4" style={s.page}>
+      <Page size={ukuran} style={s.page}>
         <View style={s.kop}>
           <Text style={s.kopYayasan}>Yayasan Tunas Bangsa Mandiri</Text>
           <Text style={s.kopSekolah}>{bersih(kelas.sekolahNama || "Nama Sekolah")}</Text>
@@ -196,14 +198,14 @@ function HalamanRapor({ anak, kelas, rapor = {}, nilai = {}, koku = {} }) {
         </View>
 
         <Text
-          style={s.nomorHal}
+          style={nomorHal}
           fixed
           render={({ subPageNumber }) => `${bersih(anak.nama)} · Semester ${kelas.semester} · hal. ${subPageNumber}`}
         />
       </Page>
 
       {kelas.lampiranTP ? (
-        <Page size="A4" style={[s.page, { fontSize: 8.5 }]}>
+        <Page size={ukuran} style={[s.page, { fontSize: 8.5 }]}>
           <Text style={[s.bagian, { fontSize: 10 }]}>Lampiran · Capaian Tujuan Pembelajaran</Text>
           <Text style={[s.kecil, { marginBottom: 6 }]}>
             {bersih(anak.nama)} · Semester {kelas.semester} · Mengacu CP Fase Fondasi (SK BSKAP 046/H/KR/2025)
@@ -241,7 +243,7 @@ function HalamanRapor({ anak, kelas, rapor = {}, nilai = {}, koku = {} }) {
             ),
           )}
           <Text
-            style={s.nomorHal}
+            style={nomorHal}
             fixed
             render={({ subPageNumber }) => `${bersih(anak.nama)} · Lampiran · hal. ${subPageNumber}`}
           />

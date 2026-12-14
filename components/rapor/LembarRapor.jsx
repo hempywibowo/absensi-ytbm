@@ -1,7 +1,7 @@
 import { CP, DIMENSI, capaianLingkup } from "@/lib/rapor-cp";
-import { KELOMPOK, tanggalIndo } from "@/lib/rapor-client";
+import { KELOMPOK, tanggalIndo, KERTAS, kertasKelas } from "@/lib/rapor-client";
 
-// Lembar rapor (A4) untuk dicetak / disimpan PDF. Hitam-putih biar hemat tinta.
+// Lembar rapor (F4/A4 sesuai pilihan kelas) untuk dicetak / disimpan PDF. Hitam-putih biar hemat tinta.
 export default function LembarRapor({ anak, kelas, rapor, nilai, koku }) {
   const kelompok = KELOMPOK.find((g) => g.id === kelas.kelompok)?.label || kelas.kelompok;
   const paragraf = (t) =>
@@ -22,7 +22,7 @@ export default function LembarRapor({ anak, kelas, rapor, nilai, koku }) {
   return (
     <section className="lembar-rapor bg-white text-[10pt] leading-snug text-black">
       <style>{`
-        @page { size: A4; margin: 12mm 14mm; }
+        @page { size: ${KERTAS[kertasKelas(kelas)].css}; margin: 12mm 14mm; }
         .lembar-rapor { break-after: page; }
         .lembar-rapor:last-child { break-after: auto; }
         .lembar-rapor .blok { break-inside: avoid; }

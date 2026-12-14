@@ -13,6 +13,8 @@ import {
   kunciKonfirmasi,
   sudahDikonfirmasi,
   ringkasanKelas,
+  KERTAS,
+  kertasKelas,
 } from "@/lib/rapor-client";
 import LembarRapor from "./LembarRapor";
 import TombolUnduhPdf, { namaFileRapor } from "./TombolUnduhPdf";
@@ -208,6 +210,20 @@ export default function RaporTab({ data, ubah, keTab }) {
             })}
           </ul>
           <div className="flex flex-col gap-2 p-4">
+            <label className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold">Ukuran kertas rapor:</span>
+              <select
+                className="rounded-lg border border-border bg-background px-2 py-1.5"
+                value={kertasKelas(data.kelas)}
+                onChange={(e) => ubah((d) => ({ ...d, kelas: { ...d.kelas, kertas: e.target.value } }))}
+              >
+                {Object.entries(KERTAS).map(([id, k]) => (
+                  <option key={id} value={id}>
+                    {k.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -312,7 +328,7 @@ export default function RaporTab({ data, ubah, keTab }) {
             </Button>
             <p className="text-xs text-muted">
               File PDF bisa dikirim ke orang tua lewat WhatsApp atau dicetak di tempat fotokopi. &quot;Cetak langsung&quot; membuka jendela
-              cetak browser (pilih printer, kertas A4).
+              cetak browser — pilih printer dan ukuran kertas yang sama (F4/Folio bila memakai F4).
             </p>
           </div>
         </Card>
