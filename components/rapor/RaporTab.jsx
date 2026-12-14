@@ -242,7 +242,7 @@ export default function RaporTab({ data, ubah, keTab }) {
               </Button>
             </div>
             <TombolUnduhPdf
-              label={`⬇️ Unduh PDF semua rapor (${siapCetak.length} anak, 1 file)`}
+              label={`semua rapor (${siapCetak.length} anak, 1 file)`}
               disabled={!siapCetak.length}
               ambilDaftar={() => isiPdf(siapCetak.map((m) => m.id))}
               namaFile={namaFileRapor(`Rapor ${data.kelas.sekolahNama || ""} ${data.kelas.namaKelas || ""} ${labelFile}`)}
@@ -318,7 +318,7 @@ export default function RaporTab({ data, ubah, keTab }) {
             </div>
 
             <TombolUnduhPdf
-              label={`⬇️ Unduh PDF rapor ${anak.panggilan || anak.nama.split(" ")[0]}`}
+              label={`rapor ${anak.panggilan || anak.nama.split(" ")[0]}`}
               disabled={!adaNarasi(r)}
               ambilDaftar={() => isiPdf([anak.id])}
               namaFile={namaFileRapor(`Rapor ${anak.nama} ${labelFile}`)}
@@ -327,7 +327,7 @@ export default function RaporTab({ data, ubah, keTab }) {
               🖨️ Cetak langsung ke printer
             </Button>
             <p className="text-xs text-muted">
-              File PDF bisa dikirim ke orang tua lewat WhatsApp atau dicetak di tempat fotokopi. &quot;Cetak langsung&quot; membuka jendela
+              File Word (.docx) bisa diedit dulu di Word/WPS sebelum dicetak; tombol PDF untuk file siap cetak yang tidak berubah tampilannya. Keduanya bisa dikirim lewat WhatsApp atau dicetak di tempat fotokopi. &quot;Cetak langsung&quot; membuka jendela
               cetak browser — pilih printer dan ukuran kertas yang sama (F4/Folio bila memakai F4).
             </p>
           </div>

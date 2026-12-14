@@ -122,7 +122,7 @@ export default function DetailKelasRaporPage({ params }) {
       </div>
 
       <Card className="flex flex-col gap-3 p-4 text-sm">
-        <p className="font-semibold">⬇️ Unduh rapor (PDF) · Semester {semester}</p>
+        <p className="font-semibold">⬇️ Unduh rapor (Word / PDF) · Semester {semester}</p>
         {siapPdf.length === 0 ? (
           <p className="text-xs text-muted">Belum ada rapor yang narasinya sudah disusun guru di semester ini.</p>
         ) : (
@@ -160,7 +160,7 @@ export default function DetailKelasRaporPage({ params }) {
               </select>
               <TombolUnduhPdf
                 key={anakPdf}
-                label="⬇️ Unduh rapor murid ini"
+                label="rapor murid ini"
                 disabled={!anakPdf}
                 ambilDaftar={() => isiPdf([anakPdf])}
                 namaFile={namaFileRapor(`Rapor ${murid.find((m) => m.id === anakPdf)?.nama || ""} ${labelFile}`)}
@@ -168,7 +168,7 @@ export default function DetailKelasRaporPage({ params }) {
             </div>
             <TombolUnduhPdf
               variant="outline"
-              label={`⬇️ Unduh semua rapor kelas ini (${siapPdf.length} anak, 1 file)`}
+              label={`semua rapor kelas (${siapPdf.length} anak)`}
               ambilDaftar={() => isiPdf(siapPdf.map((m) => m.id))}
               namaFile={namaFileRapor(`Rapor ${kelasData.sekolahNama || ""} ${kelas.nama_kelas} ${labelFile}`)}
             />

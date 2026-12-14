@@ -420,12 +420,13 @@ export default function PanduanRaporPage() {
           </li>
           <li>Isi tinggi, berat, lingkar kepala, dan kehadiran (sakit, izin, tanpa keterangan).</li>
           <li>
-            <B>⬇️ Unduh PDF rapor</B> (per anak) atau <B>⬇️ Unduh PDF semua rapor</B> (satu kelas jadi satu file). File langsung
-            tersimpan di folder <b>Download</b> HP/laptop — siap dikirim ke orang tua lewat WhatsApp atau dicetak di tempat fotokopi.
+            <B>⬇️ Unduh Word rapor</B> (per anak) atau <B>⬇️ Unduh Word semua rapor</B> (satu kelas jadi satu file). File Word
+            (.docx) tersimpan di folder <b>Download</b> HP/laptop dan <b>bisa diedit</b> di Word, WPS Office, atau Google Docs sebelum
+            dicetak. Butuh file siap cetak yang tidak berubah tampilannya? Ketuk tombol <B>PDF</B> di sebelahnya.
           </li>
           <li>
             File tidak muncul (mis. dibuka dari WhatsApp)? Ketuk <B>📤 Bagikan / simpan</B> untuk menyimpan ke WA, Drive, atau File, atau{" "}
-            <B>📄 Buka PDF</B>. Untuk mencetak langsung ke printer, pakai <B>🖨️ Cetak langsung ke printer</B>.
+            <B>📄 Buka file</B>. Untuk mencetak langsung ke printer, pakai <B>🖨️ Cetak langsung ke printer</B>.
           </li>
           <li>
             Ukuran kertas bawaan <b>F4 / Folio (21,5 × 33 cm)</b>. Bila sekolah memakai A4, ganti di pilihan <b>Ukuran kertas rapor</b>
@@ -576,8 +577,8 @@ export default function PanduanRaporPage() {
           awal), skor kesesuaian harian, catatan terbaru beserta foto kegiatan, dan pratinjau narasi rapor sebelum dicetak.
         </p>
         <p>
-          Di detail kelas juga ada <B>⬇️ Unduh rapor (PDF)</B>: pilih murid lalu <B>Unduh rapor murid ini</B>, atau{" "}
-          <B>Unduh semua rapor kelas ini</B> (satu file). Isinya sesuai data terakhir yang dikirim guru ke server.
+          Di detail kelas juga ada <B>⬇️ Unduh rapor (Word / PDF)</B>: pilih murid lalu <B>Unduh Word rapor murid ini</B>,
+          atau <B>Unduh Word semua rapor kelas</B> (satu file). Tombol <B>PDF</B> di sebelahnya untuk versi PDF. Isinya sesuai data terakhir yang dikirim guru ke server.
         </p>
         <Gambar src="27-detail-kelas" judul="Detail kelas (contoh data)" lebar="laptop" />
         <Kotak judul="Data tampil setelah guru menekan Kirim ke Server">

@@ -3,50 +3,59 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
 
+// Nama file tanpa ekstensi (.docx / .pdf ditambahkan sesuai format).
 export const namaFileRapor = (teks) =>
-  `${String(teks || "Rapor")
+  String(teks || "Rapor")
     .normalize("NFKD")
     .replace(/[^\w\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
-    .slice(0, 80) || "Rapor"}.pdf`;
+    .slice(0, 80) || "Rapor";
 
-// Tombol "Unduh PDF": membuat file PDF rapor langsung di perangkat lalu mengunduhnya. Bila unduhan
-// tidak muncul (mis. di browser bawaan WhatsApp), tersedia "Bagikan" (simpan ke WA/Drive/File) dan "Buka PDF".
-// ambilDaftar(): [{ anak, kelas, rapor, nilai, koku }]
-export default function TombolUnduhPdf({ ambilDaftar, namaFile, label = "⬇️ Unduh PDF", disabled, variant, className = "" }) {
-  const [sibuk, setSibuk] = useState(false);
+const FORMAT = {
+  docx: {
+    nama: "Word",
+    ext: "docx",
+    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buat: async (d) => (await import("./RaporDocx")).buatDocxRapor(d),
+  },
+  pdf: { nama: "PDF", ext: "pdf", mime: "application/pdf", buat: async (d) => (await import("./RaporPdf")).buatPdfRapor(d) },
+};
+
+// Tombol unduh rapor: bawaan Word (.docx, bisa diedit), pilihan kedua PDF. File dibuat langsung di perangkat.
+// Bila unduhan tidak muncul (mis. di browser bawaan WhatsApp), tersedia "Bagikan" (WA/Drive/File) dan "Buka file".
+// ambilDaftar(): [{ anak, kelas, rapor, nilai, koku }] atau null bila dibatalkan.
+export default function TombolUnduhPdf({ ambilDaftar, namaFile, label = "rapor", disabled, variant, className = "" }) {
+  const [sibuk, setSibuk] = useState("");
   const [hasil, setHasil] = useState(null); // { url, file }
   const [galat, setGalat] = useState("");
 
   useEffect(() => () => hasil && URL.revokeObjectURL(hasil.url), [hasil]);
 
-  async function unduh() {
-    setSibuk(true);
+  async function unduh(jenis) {
+    const f = FORMAT[jenis];
+    setSibuk(jenis);
     setGalat("");
     try {
       const daftar = ambilDaftar();
       if (!daftar) return; // dibatalkan (mis. data kelas belum dikonfirmasi)
       if (!daftar.length) throw new Error("Belum ada rapor yang siap diunduh.");
-      const { buatPdfRapor } = await import("./RaporPdf");
-      const blob = await buatPdfRapor(daftar);
-      const file = new File([blob], namaFile, { type: "application/pdf" });
+      const blob = await f.buat(daftar);
+      const nama = `${namaFile}.${f.ext}`;
+      const file = new File([blob], nama, { type: f.mime });
       const url = URL.createObjectURL(file);
-      setHasil((lama) => {
-        if (lama) URL.revokeObjectURL(lama.url);
-        return { url, file };
-      });
+      setHasil({ url, file });
       const a = document.createElement("a");
       a.href = url;
-      a.download = namaFile;
+      a.download = nama;
       document.body.appendChild(a);
       a.click();
       a.remove();
     } catch (e) {
-      console.error("[rapor] pdf:", e);
-      setGalat(e.message || "Gagal membuat PDF. Coba lagi.");
+      console.error(`[rapor] ${jenis}:`, e);
+      setGalat(e.message || `Gagal membuat file ${f.nama}. Coba lagi.`);
     } finally {
-      setSibuk(false);
+      setSibuk("");
     }
   }
 
@@ -54,26 +63,37 @@ export default function TombolUnduhPdf({ ambilDaftar, namaFile, label = "⬇️ 
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <Button type="button" variant={variant} onClick={unduh} disabled={disabled || sibuk}>
-        {sibuk ? "Membuat PDF…" : label}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="button" variant={variant} className="flex-1" onClick={() => unduh("docx")} disabled={disabled || Boolean(sibuk)}>
+          {sibuk === "docx" ? "Membuat file Word…" : `⬇️ Unduh Word ${label}`}
+        </Button>
+        <Button type="button" variant="outline" className="shrink-0 px-3" onClick={() => unduh("pdf")} disabled={disabled || Boolean(sibuk)}>
+          {sibuk === "pdf" ? "…" : "PDF"}
+        </Button>
+      </div>
       {hasil && (
         <div className="rounded-xl bg-primary-soft p-3 text-xs">
           <p>
-            ✓ <b>{namaFile}</b> sudah dibuat. Biasanya tersimpan di folder <b>Download</b>. Tidak muncul? Pakai tombol di bawah:
+            ✓ <b>{hasil.file.name}</b> sudah dibuat. Biasanya tersimpan di folder <b>Download</b>. Tidak muncul? Pakai tombol di bawah:
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {bisaBagikan && (
               <button
                 type="button"
                 className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground"
-                onClick={() => navigator.share({ files: [hasil.file], title: namaFile }).catch(() => {})}
+                onClick={() => navigator.share({ files: [hasil.file], title: hasil.file.name }).catch(() => {})}
               >
                 📤 Bagikan / simpan (WA, Drive, File)
               </button>
             )}
-            <a href={hasil.url} target="_blank" rel="noopener" className="rounded-lg border border-primary px-3 py-1.5 font-semibold text-primary">
-              📄 Buka PDF
+            <a
+              href={hasil.url}
+              download={hasil.file.name}
+              target="_blank"
+              rel="noopener"
+              className="rounded-lg border border-primary px-3 py-1.5 font-semibold text-primary"
+            >
+              📄 Buka file
             </a>
           </div>
         </div>
