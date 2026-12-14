@@ -425,7 +425,11 @@ export default function PanduanRaporPage() {
           </li>
           <li>
             File tidak muncul (mis. dibuka dari WhatsApp)? Ketuk <B>📤 Bagikan / simpan</B> untuk menyimpan ke WA, Drive, atau File, atau{" "}
-            <B>📄 Buka PDF</B>. Untuk mencetak langsung ke printer, pakai <B>🖨️ Cetak langsung ke printer</B> (kertas A4).
+            <B>📄 Buka PDF</B>. Untuk mencetak langsung ke printer, pakai <B>🖨️ Cetak langsung ke printer</B>.
+          </li>
+          <li>
+            Ukuran kertas bawaan <b>F4 / Folio (21,5 × 33 cm)</b>. Bila sekolah memakai A4, ganti di pilihan <b>Ukuran kertas rapor</b>
+            (di atas tombol unduh, Rekap Kelas). Saat mencetak, pilih ukuran kertas yang sama di printer.
           </li>
         </Langkah>
         <p>

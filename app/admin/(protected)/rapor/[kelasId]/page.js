@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card, Badge } from "@/components/ui";
 import { CP, DIMENSI, SEMUA_SUB, LINGKUP_BY_ID, subTerisi } from "@/lib/rapor-cp";
 import TombolUnduhPdf, { namaFileRapor } from "@/components/rapor/TombolUnduhPdf";
+import { KERTAS, kertasKelas } from "@/lib/rapor-client";
 
 function tgl(isoTgl) {
   return isoTgl ? new Date(`${isoTgl}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
@@ -22,6 +23,7 @@ export default function DetailKelasRaporPage({ params }) {
   const [infoGanti, setInfoGanti] = useState("");
   const [sibukGanti, setSibukGanti] = useState(false);
   const [anakPdf, setAnakPdf] = useState("");
+  const [kertasPdf, setKertasPdf] = useState("");
 
   useEffect(() => {
     fetch(`/api/admin/rapor/kelas/${kelasId}`)
@@ -70,7 +72,8 @@ export default function DetailKelasRaporPage({ params }) {
   const S = kelas.data?.sem?.[semester] || {};
   const murid = kelas.data?.murid || [];
   const jurnal = [...(S.jurnal || [])].sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || "")).slice(0, 30);
-  const kelasData = { ...(kelas.data?.kelas || {}), semester, ta: kelas.data?.kelas?.ta || kelas.ta };
+  const kertas = kertasPdf || kertasKelas(kelas.data?.kelas);
+  const kelasData = { ...(kelas.data?.kelas || {}), semester, ta: kelas.data?.kelas?.ta || kelas.ta, kertas };
   const labelFile = `Sem${semester}-${String(kelasData.ta || "").replace("/", "-")}`;
   const siapPdf = murid.filter((m) => CP.some((e) => (S.rapor?.[m.id]?.[e.id] || "").trim()));
   const isiPdf = (ids) =>
@@ -127,6 +130,20 @@ export default function DetailKelasRaporPage({ params }) {
             <p className="text-xs text-muted">
               Sesuai data terakhir yang dikirim guru ({siapPdf.length}/{murid.length} anak sudah ada narasi rapornya).
             </p>
+            <label className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold">Ukuran kertas:</span>
+              <select
+                value={kertas}
+                onChange={(e) => setKertasPdf(e.target.value)}
+                className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+              >
+                {Object.entries(KERTAS).map(([id, k]) => (
+                  <option key={id} value={id}>
+                    {k.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
               <select
                 value={anakPdf}
